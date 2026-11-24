@@ -5,6 +5,9 @@ bike + bus/light-rail routes ranked by a **speed-vs-strain** tradeoff you
 control, estimates time from your own riding ability (and learns from your
 rides), guides you live while en route, and tracks your stats.
 
+Web accessible [here](https://tkaman23.github.io/bike_transit/).
+To run on Android or on an emulator (better visuals), follow the instructions in [Running](#running) and ensure the Android device/emulator is connected to the IDE bein used.
+
 Built with Flutter · Google Maps Platform · One Bus Away (Puget Sound) ·
 Firebase Auth + Cloud Firestore.
 
