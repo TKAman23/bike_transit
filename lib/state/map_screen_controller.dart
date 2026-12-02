@@ -27,8 +27,8 @@ class MapScreenController extends ChangeNotifier {
     RoutePlanner? planner,
     PlacesService? places,
     LocationService? location,
-  })  : _places = places ?? PlacesService(),
-        location = location ?? LocationService() {
+  }) : _places = places ?? PlacesService(),
+       location = location ?? LocationService() {
     _planner = planner ?? RoutePlanner(places: _places);
     _lastPrefs = userData.sessionPrefs;
     userData.addListener(_onUserData);
@@ -52,6 +52,7 @@ class MapScreenController extends ChangeNotifier {
   LocationAccess? locationAccess;
 
   bool _appliedNewUser = false;
+  bool _disposed = false;
   late UserPreferences _lastPrefs;
   Timer? _replanDebounce;
   int _planGeneration = 0;
@@ -68,89 +69,113 @@ class MapScreenController extends ChangeNotifier {
   UserPreferences get prefs => userData.sessionPrefs;
   RouteOption? get expandedRoute =>
       expandedIndex == null || expandedIndex! >= routes.length
-          ? null
-          : routes[expandedIndex!];
+      ? null
+      : routes[expandedIndex!];
 
   Future<void> init() async {
+    if (_disposed) return;
     _onUserData();
-    locationAccess = await location.ensurePermission();
-    notifyListeners();
-    if (locationAccess == LocationAccess.granted) await location.current();
+    final access = await location.ensurePermission();
+    if (_disposed) return;
+    locationAccess = access;
+    _notifyIfAlive();
+    if (!_disposed && locationAccess == LocationAccess.granted) {
+      await location.current();
+    }
   }
 
   void _onUserData() {
+    if (_disposed) return;
     // New user: open on Options at full height once we know (SHEET-4/9).
     if (userData.loaded && !_appliedNewUser) {
       _appliedNewUser = true;
       if (userData.isNewUser && destination == null) {
         segment = SheetSegment.options;
-        _sheetTargets.add(SheetTarget.max);
-        notifyListeners();
+        _emitSheetTarget(SheetTarget.max);
+        _notifyIfAlive();
       }
     }
     // OPT-4: session preference changes re-rank suggestions immediately.
     if (userData.sessionPrefs != _lastPrefs) {
-      final onlyUnits = userData.sessionPrefs.copyWith(units: _lastPrefs.units) == _lastPrefs;
+      final onlyUnits =
+          userData.sessionPrefs.copyWith(units: _lastPrefs.units) == _lastPrefs;
       _lastPrefs = userData.sessionPrefs;
       if (!onlyUnits && destination != null && !navigating) {
         _replanDebounce?.cancel();
-        _replanDebounce = Timer(const Duration(milliseconds: 700), plan);
+        _replanDebounce = Timer(const Duration(milliseconds: 700), () {
+          if (!_disposed) plan();
+        });
       }
-      notifyListeners();
+      _notifyIfAlive();
     }
   }
 
   // ---- Search ----
 
   Place get currentLocationPlace => Place(
-        name: 'Your location',
-        location: location.lastKnown ?? const LatLng(0, 0),
-        isCurrentLocation: true,
-      );
+    name: 'Your location',
+    location: location.lastKnown ?? const LatLng(0, 0),
+    isCurrentLocation: true,
+  );
 
   Future<List<PlaceSuggestion>> suggestions(String query) async {
+    if (_disposed) return [];
     final q = query.trim().toLowerCase();
     final out = <PlaceSuggestion>[];
     if (activeField == EndpointField.departure && location.lastKnown != null) {
-      out.add(PlaceSuggestion(
-        primaryText: 'Your location',
-        kind: SuggestionKind.currentLocation,
-        place: currentLocationPlace,
-      ));
+      out.add(
+        PlaceSuggestion(
+          primaryText: 'Your location',
+          kind: SuggestionKind.currentLocation,
+          place: currentLocationPlace,
+        ),
+      );
     }
     final recent = userData.recentPlaces
-        .where((p) =>
-            q.isEmpty ||
-            p.name.toLowerCase().contains(q) ||
-            (p.address?.toLowerCase().contains(q) ?? false))
+        .where(
+          (p) =>
+              q.isEmpty ||
+              p.name.toLowerCase().contains(q) ||
+              (p.address?.toLowerCase().contains(q) ?? false),
+        )
         .take(q.isEmpty ? 6 : 3);
     for (final p in recent) {
-      out.add(PlaceSuggestion(
-        primaryText: p.name,
-        secondaryText: p.address,
-        place: p,
-        kind: SuggestionKind.recent,
-      ));
+      out.add(
+        PlaceSuggestion(
+          primaryText: p.name,
+          secondaryText: p.address,
+          place: p,
+          kind: SuggestionKind.recent,
+        ),
+      );
     }
     if (q.isEmpty) return out;
-    out.add(PlaceSuggestion(
-      primaryText: query.trim(),
-      secondaryText: 'Search this address',
-      kind: SuggestionKind.typed,
-    ));
+    out.add(
+      PlaceSuggestion(
+        primaryText: query.trim(),
+        secondaryText: 'Search this address',
+        kind: SuggestionKind.typed,
+      ),
+    );
     try {
-      final predictions =
-          await _places.autocomplete(query, near: location.lastKnown);
+      final predictions = await _places.autocomplete(
+        query,
+        near: location.lastKnown,
+      );
+      if (_disposed) return [];
       out.addAll(predictions);
     } on ApiException catch (e) {
-      _messages.add('Place search failed: ${e.message}');
+      if (_disposed) return [];
+      _emitMessage('Place search failed: ${e.message}');
     } catch (e) {
-      _messages.add('Place search failed. Check your connection.');
+      if (_disposed) return [];
+      _emitMessage('Place search failed. Check your connection.');
     }
     return out;
   }
 
   Future<void> chooseSuggestion(PlaceSuggestion s) async {
+    if (_disposed) return;
     try {
       final place = switch (s.kind) {
         SuggestionKind.currentLocation => await _freshCurrentLocation(),
@@ -158,20 +183,23 @@ class MapScreenController extends ChangeNotifier {
         SuggestionKind.typed => await _places.geocode(s.primaryText),
         SuggestionKind.prediction => await _places.details(s.placeId!),
       };
+      if (_disposed) return;
       if (place == null) {
-        _messages.add('No address found for "${s.primaryText}".');
+        _emitMessage('No address found for "${s.primaryText}".');
         return;
       }
       await selectPlace(place);
     } catch (e) {
-      _messages.add('Could not load that place: $e');
+      if (!_disposed) _emitMessage('Could not load that place: $e');
     }
   }
 
   Future<Place?> _freshCurrentLocation() async {
+    if (_disposed) return null;
     final here = await location.current();
+    if (_disposed) return null;
     if (here == null) {
-      _messages.add('Location unavailable. Allow location access to use it.');
+      _emitMessage('Location unavailable. Allow location access to use it.');
       return null;
     }
     return currentLocationPlace;
@@ -179,13 +207,15 @@ class MapScreenController extends ChangeNotifier {
 
   /// Applies a chosen place to the active field (SRCH-3, ENDPT-3).
   Future<void> selectPlace(Place place) async {
+    if (_disposed) return;
     final field = activeField;
     activeField = EndpointField.destination;
     if (field == EndpointField.parking) {
       final err = await userData.addParking(place.name, place.location);
-      _messages.add(err ?? 'Saved bike parking at ${place.name}.');
+      if (_disposed) return;
+      _emitMessage(err ?? 'Saved bike parking at ${place.name}.');
       segment = SheetSegment.options;
-      notifyListeners();
+      _notifyIfAlive();
       return;
     }
     if (field == EndpointField.departure) {
@@ -194,43 +224,47 @@ class MapScreenController extends ChangeNotifier {
       destination = place;
       if (departure == null || departure!.isCurrentLocation) {
         departure = await _freshCurrentLocation();
+        if (_disposed) return;
       }
     }
     unawaited(userData.rememberPlace(place));
     segment = SheetSegment.route;
-    _sheetTargets.add(SheetTarget.routes);
-    notifyListeners();
+    _emitSheetTarget(SheetTarget.routes);
+    _notifyIfAlive();
     await plan();
   }
 
   Future<void> dropPin(LatLng point) async {
-    if (navigating) return;
+    if (_disposed || navigating) return;
     final place = await _places.reverseGeocode(point);
+    if (_disposed) return;
     await selectPlace(place);
   }
 
   void focusEndpoint(EndpointField field) {
+    if (_disposed) return;
     activeField = field;
-    notifyListeners();
-    _searchFocus.add(field);
+    _notifyIfAlive();
+    if (!_disposed) _searchFocus.add(field);
   }
 
   void cancelActiveField() {
-    if (activeField == EndpointField.destination) return;
+    if (_disposed || activeField == EndpointField.destination) return;
     activeField = EndpointField.destination;
-    notifyListeners();
+    _notifyIfAlive();
   }
 
   void swapEndpoints() {
-    if (departure == null || destination == null) return;
+    if (_disposed || departure == null || destination == null) return;
     final d = departure;
     departure = destination;
     destination = d;
-    notifyListeners();
+    _notifyIfAlive();
     plan();
   }
 
   void clearDestination() {
+    if (_disposed) return;
     _planGeneration++;
     destination = null;
     routes = [];
@@ -238,13 +272,14 @@ class MapScreenController extends ChangeNotifier {
     expandedIndex = null;
     routeError = null;
     loading = false;
-    _sheetTargets.add(SheetTarget.home);
-    notifyListeners();
+    _emitSheetTarget(SheetTarget.home);
+    _notifyIfAlive();
   }
 
   // ---- Routes ----
 
   Future<void> plan() async {
+    if (_disposed) return;
     final from = departure, to = destination;
     if (to == null) return;
     if (from == null) {
@@ -252,13 +287,14 @@ class MapScreenController extends ChangeNotifier {
           ? 'Waiting for your location. Choose a departure to continue.'
           : 'Location access is off. Tap the departure button to choose a start.';
       routes = [];
-      notifyListeners();
+      _notifyIfAlive();
       return;
     }
     final generation = ++_planGeneration;
     loading = true;
     routeError = null;
-    notifyListeners();
+    _notifyIfAlive();
+    if (_disposed || generation != _planGeneration) return;
     try {
       final result = await _planner.plan(
         origin: from,
@@ -267,64 +303,85 @@ class MapScreenController extends ChangeNotifier {
         parking: userData.parking,
         learnedBuckets: userData.learnedBuckets,
       );
-      if (generation != _planGeneration) return;
+      if (_disposed || generation != _planGeneration) return;
       routes = result.routes;
       notices = result.notices;
       expandedIndex = null;
-      routeError = routes.isEmpty ? 'No routes found between these places.' : null;
+      routeError = routes.isEmpty
+          ? 'No routes found between these places.'
+          : null;
     } on ApiException catch (e) {
-      if (generation != _planGeneration) return;
+      if (_disposed || generation != _planGeneration) return;
       routes = [];
       routeError = e.isConfiguration
           ? 'Routing is not configured: ${e.message}'
           : 'Could not get routes: ${e.message}';
     } catch (e) {
-      if (generation != _planGeneration) return;
+      if (_disposed || generation != _planGeneration) return;
       routes = [];
       routeError = 'Could not get routes. Check your connection and try again.';
       debugPrint('plan failed: $e');
     }
+    if (_disposed || generation != _planGeneration) return;
     loading = false;
-    notifyListeners();
+    _notifyIfAlive();
   }
 
   void toggleRoute(int index) {
+    if (_disposed) return;
     expandedIndex = expandedIndex == index ? null : index;
-    notifyListeners();
+    _notifyIfAlive();
   }
 
   void setSegment(SheetSegment s) {
-    if (segment == s) return;
+    if (_disposed || segment == s) return;
     segment = s;
     if (s == SheetSegment.route) cancelActiveField();
-    notifyListeners();
+    _notifyIfAlive();
   }
 
   // ---- Navigation mode ----
 
   void startNavigation(int index) {
+    if (_disposed) return;
     expandedIndex = index;
     navRoute = routes[index];
     segment = SheetSegment.route;
-    _sheetTargets.add(SheetTarget.min);
-    notifyListeners();
+    _emitSheetTarget(SheetTarget.min);
+    _notifyIfAlive();
   }
 
   /// Leaves en-route mode. A finished trip returns to the home map (NAV-12).
   void stopNavigation({required bool finished}) {
+    if (_disposed) return;
     navRoute = null;
     if (finished) {
       clearDestination();
     } else {
-      _sheetTargets.add(SheetTarget.routes);
-      notifyListeners();
+      _emitSheetTarget(SheetTarget.routes);
+      _notifyIfAlive();
     }
   }
 
-  void notify(String message) => _messages.add(message);
+  void notify(String message) => _emitMessage(message);
+
+  void _notifyIfAlive() {
+    if (!_disposed) notifyListeners();
+  }
+
+  void _emitMessage(String message) {
+    if (!_disposed) _messages.add(message);
+  }
+
+  void _emitSheetTarget(SheetTarget target) {
+    if (!_disposed) _sheetTargets.add(target);
+  }
 
   @override
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    _planGeneration++;
     _replanDebounce?.cancel();
     userData.removeListener(_onUserData);
     _sheetTargets.close();

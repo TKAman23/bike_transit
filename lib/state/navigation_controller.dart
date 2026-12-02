@@ -55,7 +55,9 @@ class NavigationController extends ChangeNotifier {
   RouteSection get section => route.sections[sectionIndex];
 
   Future<void> start() async {
-    if (await _location.ensurePermission() != LocationAccess.granted) {
+    final access = await _location.ensurePermission();
+    if (_disposed) return;
+    if (access != LocationAccess.granted) {
       error = 'Location access is needed for live navigation.';
       notifyListeners();
       return;
@@ -66,13 +68,16 @@ class NavigationController extends ChangeNotifier {
   /// Subscribes to position updates, recovering from transient errors
   /// (browsers in particular report occasional geolocation failures).
   void _listen() {
+    if (_disposed) return;
     _sub?.cancel();
     _sub = _location.positions().listen(
       (fix) {
+        if (_disposed) return;
         if (error != null) error = null;
         update(fix);
       },
       onError: (Object e) {
+        if (_disposed) return;
         error = 'Waiting for GPS signal…';
         notifyListeners();
         _sub?.cancel();
@@ -100,6 +105,7 @@ class NavigationController extends ChangeNotifier {
 
   @visibleForTesting
   void update(Position fix) {
+    if (_disposed) return;
     final here = LatLng(fix.latitude, fix.longitude);
     position = here;
     if (fix.heading >= 0 && fix.speed > RouteConstants.movingSpeedMps) {

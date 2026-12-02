@@ -203,6 +203,7 @@ class _MapsViewState extends State<MapsView> {
   // ---- Sheet ----
 
   void _animateSheet(SheetTarget target) {
+    if (!mounted) return;
     final size = switch (target) {
       SheetTarget.max => _maxExtent,
       SheetTarget.home => 0.4,
@@ -211,7 +212,7 @@ class _MapsViewState extends State<MapsView> {
     }.clamp(_minExtent, _maxExtent);
     setState(() => _targetExtent = size);
     void run() {
-      if (!_sheet.isAttached) return;
+      if (!mounted || !_sheet.isAttached) return;
       _sheet.animateTo(
         size,
         duration: const Duration(milliseconds: 380),
@@ -252,6 +253,7 @@ class _MapsViewState extends State<MapsView> {
 
   Future<void> _onLocationButton() async {
     final here = await _c.location.current();
+    if (!mounted) return;
     if (here == null) {
       _snack(
         _c.locationAccess == LocationAccess.serviceDisabled
