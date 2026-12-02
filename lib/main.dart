@@ -1,7 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,33 +25,35 @@ void main() async {
     await _initFirebase();
     await AuthService.restoreSession();
     prefs = await SharedPreferences.getInstance();
-    await loadGoogleMapsJs(AppConfig.mapsApiKey);
+    await loadGoogleMapsJs(AppConfig.googleApiKey);
   } catch (e) {
     // Never leave the native splash up: show what went wrong instead.
     runApp(StartupErrorApp(error: e));
     return;
   }
-  runApp(MultiProvider(
-    providers: [
-      ChangeNotifierProvider(create: (_) => ThemeService(prefs)),
-      ChangeNotifierProvider(create: (_) => UserDataController()),
-    ],
-    child: const MyApp(),
-  ));
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeService(prefs)),
+        ChangeNotifierProvider(create: (_) => UserDataController()),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 Future<void> _initFirebase() {
   // Android already has a native Firebase app built from google-services.json,
-  // which Gradle generates with the key from config/keys.json. Reuse it rather
-  // than passing options that would have to match it exactly.
+  // which Gradle generates with GOOGLE_API_KEY from config/keys.json. Reuse it
+  // rather than passing options that would have to match it exactly.
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     return Firebase.initializeApp();
   }
-  // iOS/web: the key from config/keys.json replaces the (expired) generated key.
+  // iOS/web: GOOGLE_API_KEY replaces the generated Firebase key.
   final options = DefaultFirebaseOptions.currentPlatform;
   return Firebase.initializeApp(
-    options: AppConfig.hasMapsKey
-        ? options.copyWith(apiKey: AppConfig.mapsApiKey)
+    options: AppConfig.hasGoogleApiKey
+        ? options.copyWith(apiKey: AppConfig.googleApiKey)
         : options,
   );
 }
@@ -112,12 +114,14 @@ class MyApp extends StatelessWidget {
       darkTheme: AppTheme.darkTheme,
       themeAnimationDuration: const Duration(milliseconds: 350),
       // Let mouse/trackpad drag the sheet and lists on web and desktop too.
-      scrollBehavior: const MaterialScrollBehavior().copyWith(dragDevices: {
-        PointerDeviceKind.touch,
-        PointerDeviceKind.mouse,
-        PointerDeviceKind.trackpad,
-        PointerDeviceKind.stylus,
-      }),
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        dragDevices: {
+          PointerDeviceKind.touch,
+          PointerDeviceKind.mouse,
+          PointerDeviceKind.trackpad,
+          PointerDeviceKind.stylus,
+        },
+      ),
       // Signed-in riders go straight to the map.
       initialRoute: AuthService.isSignedIn ? '/maps' : '/login',
       routes: {

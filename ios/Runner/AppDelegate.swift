@@ -8,8 +8,8 @@ import GoogleMaps
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    // MAPS_API_KEY comes from the git-ignored ios/Flutter/Secrets.xcconfig via Info.plist.
-    if let key = Bundle.main.object(forInfoDictionaryKey: "MapsApiKey") as? String, !key.isEmpty {
+    // GOOGLE_API_KEY comes from the git-ignored ios/Flutter/Secrets.xcconfig via Info.plist.
+    if let key = Bundle.main.object(forInfoDictionaryKey: "GoogleApiKey") as? String, !key.isEmpty {
       GMSServices.provideAPIKey(key)
     }
     

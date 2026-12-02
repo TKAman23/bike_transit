@@ -15,10 +15,13 @@ class ElevationService {
   final ApiClient _api;
 
   Future<ElevationProfile?> profile(List<LatLng> path) async {
-    if (!AppConfig.hasServicesKey || path.length < 2) return null;
+    if (!AppConfig.hasGoogleApiKey || path.length < 2) return null;
     final length = Geo.pathLength(path);
-    final samples = ((length / RouteConstants.elevationSampleSpacingM).ceil() + 1)
-        .clamp(2, RouteConstants.maxElevationSamples);
+    final samples =
+        ((length / RouteConstants.elevationSampleSpacingM).ceil() + 1).clamp(
+          2,
+          RouteConstants.maxElevationSamples,
+        );
     // Keep the request small; the samples are still spread along the full path.
     final points = Geo.downsample(path, 80);
     final elevations = kIsWeb
@@ -26,19 +29,23 @@ class ElevationService {
         : await _rest(points, samples);
     final n = elevations.length;
     return ElevationProfile(
-      distancesM: [for (var i = 0; i < n; i++) n == 1 ? 0 : length * i / (n - 1)],
+      distancesM: [
+        for (var i = 0; i < n; i++) n == 1 ? 0 : length * i / (n - 1),
+      ],
       elevationsM: elevations,
     );
   }
 
   Future<List<double>> _rest(List<LatLng> points, int samples) async {
-    final json = await _api.getJson(Uri.parse(AppConfig.elevationUrl).replace(
-      queryParameters: {
-        'path': 'enc:${Geo.encodePolyline(points)}',
-        'samples': '$samples',
-        'key': AppConfig.servicesKey,
-      },
-    ));
+    final json = await _api.getJson(
+      Uri.parse(AppConfig.elevationUrl).replace(
+        queryParameters: {
+          'path': 'enc:${Geo.encodePolyline(points)}',
+          'samples': '$samples',
+          'key': AppConfig.googleApiKey,
+        },
+      ),
+    );
     if (json['status'] != 'OK') {
       throw ApiException(
         'Elevation API: ${json['error_message'] ?? json['status']}',

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared shell for the sign-in pages: soft brand gradient, centered card and
 /// a fade/slide entrance so auth pages feel consistent with the map screens.
@@ -51,8 +51,10 @@ class _AuthScaffoldState extends State<AuthScaffold>
                   child: FadeTransition(
                     opacity: anim,
                     child: SlideTransition(
-                      position: Tween(begin: const Offset(0, 0.05), end: Offset.zero)
-                          .animate(anim),
+                      position: Tween(
+                        begin: const Offset(0, 0.05),
+                        end: Offset.zero,
+                      ).animate(anim),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 420),
                         child: Card(
@@ -110,7 +112,11 @@ class AppLogo extends StatelessWidget {
             ),
           ],
         ),
-        child: Icon(Icons.directions_bike, size: size * 0.5, color: colors.onPrimary),
+        child: Icon(
+          Icons.directions_bike,
+          size: size * 0.5,
+          color: colors.onPrimary,
+        ),
       ),
     );
   }

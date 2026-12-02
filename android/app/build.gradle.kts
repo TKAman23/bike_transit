@@ -16,10 +16,10 @@ val apiKeys: Map<*, *> = rootProject.file("../config/keys.json").let { file ->
 
 // google-services.json is generated from the tracked template so the key stays out of git.
 rootProject.file("app/google-services.template.json").let { template ->
-    val key = apiKeys["MAPS_API_KEY"] as String?
+    val key = apiKeys["GOOGLE_API_KEY"] as String?
     if (template.exists() && !key.isNullOrEmpty()) {
         val out = rootProject.file("app/google-services.json")
-        val text = template.readText().replace("__MAPS_API_KEY__", key)
+        val text = template.readText().replace("__GOOGLE_API_KEY__", key)
         if (!out.exists() || out.readText() != text) out.writeText(text)
     }
 }
@@ -47,7 +47,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["MAPS_API_KEY"] = (apiKeys["MAPS_API_KEY"] as String?) ?: ""
+        manifestPlaceholders["GOOGLE_API_KEY"] = (apiKeys["GOOGLE_API_KEY"] as String?) ?: ""
     }
 
     buildTypes {

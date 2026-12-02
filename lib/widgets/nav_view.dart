@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:bike_transit/models/route_option.dart';
@@ -50,24 +50,31 @@ class NavView extends StatelessWidget {
                           child: const Icon(Icons.arrow_back),
                         ),
                       ),
-                      Expanded(
-                        child: Container(width: 3, color: spine),
-                      ),
+                      Expanded(child: Container(width: 3, color: spine)),
                     ],
                   ),
                 ),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 12, top: 11, bottom: 12),
+                    padding: const EdgeInsets.only(
+                      left: 12,
+                      top: 11,
+                      bottom: 12,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Back to routes',
-                            style: Theme.of(context).textTheme.labelLarge),
+                        Text(
+                          'Back to routes',
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
                         if (nav.error != null)
-                          Text(nav.error!,
-                              style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error)),
+                          Text(
+                            nav.error!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -130,8 +137,14 @@ class _SectionBlockState extends State<_SectionBlock> {
           const SizedBox(width: 4),
           switch (s.type) {
             SectionType.transit => TransitBadge(section: s, large: true),
-            SectionType.bike => _RoundIcon(icon: Icons.directions_bike, color: s.color),
-            SectionType.walk => _RoundIcon(icon: Icons.directions_walk, color: s.color),
+            SectionType.bike => _RoundIcon(
+              icon: Icons.directions_bike,
+              color: s.color,
+            ),
+            SectionType.walk => _RoundIcon(
+              icon: Icons.directions_walk,
+              color: s.color,
+            ),
           },
           const SizedBox(width: 10),
           Expanded(
@@ -144,7 +157,12 @@ class _SectionBlockState extends State<_SectionBlock> {
               ),
             ),
           ),
-          if (done) Icon(Icons.check_circle, size: 18, color: theme.colorScheme.primary),
+          if (done)
+            Icon(
+              Icons.check_circle,
+              size: 18,
+              color: theme.colorScheme.primary,
+            ),
         ],
       ),
     );
@@ -214,7 +232,8 @@ class _SectionBlockState extends State<_SectionBlock> {
     } else {
       final keep = <int>{0, 1, steps.length - 2, steps.length - 1};
       if (active >= 0) keep.addAll([active - 1, active, active + 1]);
-      final sorted = keep.where((k) => k >= 0 && k < steps.length).toList()..sort();
+      final sorted = keep.where((k) => k >= 0 && k < steps.length).toList()
+        ..sort();
       for (var k = 0; k < sorted.length; k++) {
         if (k > 0 && sorted[k] != sorted[k - 1] + 1) shown.add(null);
         shown.add(sorted[k]);
@@ -278,21 +297,29 @@ class _StepRow extends StatelessWidget {
             children: [
               Icon(Icons.more_vert, size: 18, color: color),
               const SizedBox(width: 4),
-              Text('$hiddenCount more',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              Text(
+                '$hiddenCount more',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
         ),
       );
     } else {
-      final base = isEdge ? theme.textTheme.bodyMedium : theme.textTheme.bodySmall;
+      final base = isEdge
+          ? theme.textTheme.bodyMedium
+          : theme.textTheme.bodySmall;
       final style = isCurrent
           ? theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)
           : base;
       content = AnimatedContainer(
         duration: const Duration(milliseconds: 250),
-        padding: EdgeInsets.symmetric(horizontal: 10, vertical: isCurrent ? 10 : 4),
+        padding: EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: isCurrent ? 10 : 4,
+        ),
         decoration: BoxDecoration(
           color: isCurrent ? color.withValues(alpha: 0.14) : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
@@ -315,8 +342,10 @@ class _StepRow extends StatelessWidget {
                 ),
               ),
               if (s.time != null)
-                Text(TimeOfDay.fromDateTime(s.time!.toLocal()).format(context),
-                    style: theme.textTheme.bodySmall),
+                Text(
+                  TimeOfDay.fromDateTime(s.time!.toLocal()).format(context),
+                  style: theme.textTheme.bodySmall,
+                ),
             ],
           ),
         ),
@@ -330,7 +359,11 @@ class _StepRow extends StatelessWidget {
           bottom: 0,
           width: 30,
           child: CustomPaint(
-            painter: _BranchPainter(color: color, isLast: isLastRow, tick: s != null),
+            painter: _BranchPainter(
+              color: color,
+              isLast: isLastRow,
+              tick: s != null,
+            ),
           ),
         ),
         Padding(
@@ -391,7 +424,10 @@ class _MainSpinePainter extends CustomPainter {
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
-        const Offset(_spineX, 0), Offset(_spineX, isLast ? mid : size.height), spine);
+      const Offset(_spineX, 0),
+      Offset(_spineX, isLast ? mid : size.height),
+      spine,
+    );
     canvas.drawLine(
       Offset(_spineX, mid),
       Offset(size.width, mid),
@@ -404,12 +440,18 @@ class _MainSpinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MainSpinePainter old) =>
-      old.color != color || old.branchColor != branchColor || old.isLast != isLast;
+      old.color != color ||
+      old.branchColor != branchColor ||
+      old.isLast != isLast;
 }
 
 /// Thinner section spine that each step branches from.
 class _BranchPainter extends CustomPainter {
-  _BranchPainter({required this.color, required this.isLast, required this.tick});
+  _BranchPainter({
+    required this.color,
+    required this.isLast,
+    required this.tick,
+  });
 
   final Color color;
   final bool isLast;
@@ -421,9 +463,13 @@ class _BranchPainter extends CustomPainter {
       ..color = color.withValues(alpha: 0.8)
       ..strokeWidth = 1.4;
     final mid = size.height / 2;
-    canvas.drawLine(const Offset(_branchX, 0),
-        Offset(_branchX, isLast ? mid : size.height), p);
-    if (tick) canvas.drawLine(Offset(_branchX, mid), Offset(size.width, mid), p);
+    canvas.drawLine(
+      const Offset(_branchX, 0),
+      Offset(_branchX, isLast ? mid : size.height),
+      p,
+    );
+    if (tick)
+      canvas.drawLine(Offset(_branchX, mid), Offset(size.width, mid), p);
   }
 
   @override
@@ -433,7 +479,11 @@ class _BranchPainter extends CustomPainter {
 
 /// The collapsed en-route control row (NAV-3).
 class NavControlRow extends StatelessWidget {
-  const NavControlRow({super.key, required this.onRecenter, required this.following});
+  const NavControlRow({
+    super.key,
+    required this.onRecenter,
+    required this.following,
+  });
 
   final VoidCallback onRecenter;
   final bool following;
@@ -465,17 +515,21 @@ class NavControlRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text.rich(
-                TextSpan(children: [
-                  TextSpan(
-                    text: Fmt.duration(nav.timeRemaining),
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(color: theme.colorScheme.primary),
-                  ),
-                  TextSpan(
-                    text: '  left · $nextLabel in ${Fmt.duration(nav.timeToNextSection)}',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ]),
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: Fmt.duration(nav.timeRemaining),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                    TextSpan(
+                      text:
+                          '  left · $nextLabel in ${Fmt.duration(nav.timeToNextSection)}',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -494,8 +548,9 @@ class NavControlRow extends StatelessWidget {
                       'Next: ${nav.nextInstruction}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],

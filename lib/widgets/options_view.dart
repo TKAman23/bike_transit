@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:bike_transit/models/user_preferences.dart';
@@ -34,15 +34,20 @@ class OptionsView extends StatelessWidget {
               icon: Icons.cloud_off,
               color: theme.colorScheme.errorContainer,
               text: data.cloudError!,
-              actions: [TextButton(onPressed: data.reload, child: const Text('Retry'))],
+              actions: [
+                TextButton(onPressed: data.reload, child: const Text('Retry')),
+              ],
             )
           else if (data.isNewUser)
             _Banner(
               icon: Icons.waving_hand_outlined,
               color: theme.colorScheme.primaryContainer,
-              text: 'Welcome! Tell us how you ride. Save to keep these settings '
+              text:
+                  'Welcome! Tell us how you ride. Save to keep these settings '
                   'for future sessions.',
-              actions: [FilledButton(onPressed: save, child: const Text('Save'))],
+              actions: [
+                FilledButton(onPressed: save, child: const Text('Save')),
+              ],
             ),
           AnimatedSize(
             duration: const Duration(milliseconds: 220),
@@ -53,10 +58,13 @@ class OptionsView extends StatelessWidget {
                     text: 'Changes apply to this session only.',
                     actions: [
                       TextButton(
-                          onPressed: data.resetSessionToCloud,
-                          child: const Text('Reset')),
+                        onPressed: data.resetSessionToCloud,
+                        child: const Text('Reset'),
+                      ),
                       FilledButton(
-                          onPressed: save, child: const Text('Save as default')),
+                        onPressed: save,
+                        child: const Text('Save as default'),
+                      ),
                     ],
                   )
                 : const SizedBox(width: double.infinity),
@@ -94,8 +102,8 @@ class OptionsView extends StatelessWidget {
             value: p.hillTolerance < 0.34
                 ? 'Avoid hills'
                 : p.hillTolerance < 0.67
-                    ? 'Some hills OK'
-                    : 'Hills are fine',
+                ? 'Some hills OK'
+                : 'Hills are fine',
             slider: Slider(
               value: p.hillTolerance,
               divisions: 10,
@@ -111,8 +119,8 @@ class OptionsView extends StatelessWidget {
             value: p.speedStrainWeight < 0.34
                 ? 'Least effort'
                 : p.speedStrainWeight < 0.67
-                    ? 'Balanced'
-                    : 'Fastest',
+                ? 'Balanced'
+                : 'Fastest',
             slider: Slider(
               value: p.speedStrainWeight,
               divisions: 10,
@@ -151,15 +159,20 @@ class OptionsView extends StatelessWidget {
           Text(
             'Saved spots are used to end rides near your destination, or to '
             'park and continue by transit. Long-press the map to drop one.',
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 6),
           for (final spot in data.parking)
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.local_parking),
-              title: Text(spot.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+              title: Text(
+                spot.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               trailing: IconButton(
                 tooltip: 'Remove',
                 icon: const Icon(Icons.delete_outline),
@@ -190,15 +203,15 @@ class _Heading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 18, bottom: 6),
-        child: Text(
-          text.toUpperCase(),
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                letterSpacing: 1.1,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-        ),
-      );
+    padding: const EdgeInsets.only(top: 18, bottom: 6),
+    child: Text(
+      text.toUpperCase(),
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+        letterSpacing: 1.1,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ),
+  );
 }
 
 class _Tile extends StatelessWidget {
@@ -229,9 +242,12 @@ class _Tile extends StatelessWidget {
               children: [
                 Text(title, style: theme.textTheme.bodyLarge),
                 if (subtitle != null)
-                  Text(subtitle!,
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                  Text(
+                    subtitle!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -264,8 +280,9 @@ class _SliderTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted =
-        theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
@@ -300,7 +317,10 @@ class _SliderTile extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(40, 0, 16, 0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [Text(minLabel!, style: muted), Text(maxLabel!, style: muted)],
+                children: [
+                  Text(minLabel!, style: muted),
+                  Text(maxLabel!, style: muted),
+                ],
               ),
             ),
         ],

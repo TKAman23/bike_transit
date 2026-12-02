@@ -51,3 +51,7 @@ app.*.map.json
 /config/keys.json
 /ios/Flutter/Secrets.xcconfig
 /android/app/google-services.json
+
+# Congressional App Challenge related
+/submission
+/demo

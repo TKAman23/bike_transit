@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 /// Map, planning and estimation constants shared by services and widgets.
@@ -15,6 +15,7 @@ class RouteConstants {
   static const int maxHubs = 2;
   static const double hubMinDistanceM = 800;
   static const double hubMaxDistanceM = 5000;
+
   /// Walking gaps shorter than this keep their walking geometry but are ridden.
   static const double rerouteWalkAsBikeMinM = 250;
   static const double destinationParkingRadiusM = 400;
@@ -32,9 +33,11 @@ class RouteConstants {
   static const Duration bikeBoardingBuffer = Duration(minutes: 2);
   static const Duration walkBoardingBuffer = Duration(minutes: 1);
   static const Duration missedConnectionPenalty = Duration(minutes: 15);
+
   /// Strain: this much climbing counts as 1 km of flat riding (before hill tolerance).
   static const double climbMetersPerFlatKm = 100;
   static const double walkStrainPerKm = 0.4;
+
   /// Meters ridden in a grade bucket for learned speed to fully count.
   static const double learnedSpeedFullWeightM = 10000;
   static const double learnedSpeedMaxWeight = 0.8;
@@ -56,6 +59,7 @@ class RouteConstants {
   // ---- Colors ----
   static const Color bikeColor = Color(0xFF4FC3F7); // light blue
   static const Color walkColor = Color(0xFF90A4AE);
+
   /// One distinct color per bus/rail route in a result set.
   static const List<Color> transitPalette = [
     Color(0xFFE65100),
@@ -67,6 +71,7 @@ class RouteConstants {
     Color(0xFF5D4037),
     Color(0xFF3949AB),
   ];
+
   /// Collapsed-list accent per route; matches that route's map line.
   static const List<Color> routeAccentPalette = [
     Color(0xFF1E6FD9),

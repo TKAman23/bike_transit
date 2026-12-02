@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sign_in_button/sign_in_button.dart';
 import 'package:bike_transit/services/auth_service.dart';
 import 'package:bike_transit/widgets/auth_scaffold.dart';
@@ -33,9 +33,8 @@ class _LoginPageState extends State<LoginPage> {
         Text(
           'Sign in or register below',
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 16),
         _LoginFields(
@@ -246,7 +245,9 @@ class _LoginFieldsState extends State<_LoginFields> {
           width: double.infinity,
           child: FilledButton(
             onPressed: widget.isLoading ? null : emailPasswordSignIn,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(50),
+            ),
             child: widget.isLoading
                 ? const SizedBox(
                     width: 20,
@@ -261,7 +262,9 @@ class _LoginFieldsState extends State<_LoginFields> {
           width: double.infinity,
           child: OutlinedButton(
             onPressed: widget.isLoading ? null : emailPassowrdSignUp,
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(50),
+            ),
             child: widget.isLoading
                 ? const SizedBox(
                     width: 20,
@@ -278,8 +281,9 @@ class _LoginFieldsState extends State<_LoginFields> {
   void emailPasswordSignIn() async {
     if (widget.emailController.text.trim().isEmpty ||
         widget.passwordController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(AuthService.messageFor('missing-email'))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AuthService.messageFor('missing-email'))),
+      );
       return;
     }
     widget.setLoading(true);
@@ -319,8 +323,9 @@ class _LoginFieldsState extends State<_LoginFields> {
   void emailPassowrdSignUp() {
     if (widget.emailController.text.trim().isEmpty ||
         widget.passwordController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(AuthService.messageFor('missing-email'))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AuthService.messageFor('missing-email'))),
+      );
       return;
     }
     widget.setLoading(true);
@@ -355,7 +360,8 @@ class _LoginFieldsState extends State<_LoginFields> {
             );
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(AuthService.messageFor(err))));
+              SnackBar(content: Text(AuthService.messageFor(err))),
+            );
           }
         });
   }

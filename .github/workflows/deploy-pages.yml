@@ -31,7 +31,7 @@ jobs:
           mkdir -p config
           cat > config/keys.json <<EOF
           {
-            "MAPS_API_KEY": "${{ secrets.MAPS_API_KEY }}",
+            "GOOGLE_API_KEY": "${{ secrets.GOOGLE_API_KEY }}",
             "OBA_API_KEY": "${{ secrets.OBA_API_KEY }}"
           }
           EOF

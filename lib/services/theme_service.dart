@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// App theme mode, persisted on the device only (decision Q2).
@@ -18,11 +18,11 @@ class ThemeService extends ChangeNotifier {
   ThemeMode get mode => _mode;
 
   bool isDark(BuildContext context) => switch (_mode) {
-        ThemeMode.dark => true,
-        ThemeMode.light => false,
-        ThemeMode.system =>
-          MediaQuery.platformBrightnessOf(context) == Brightness.dark,
-      };
+    ThemeMode.dark => true,
+    ThemeMode.light => false,
+    ThemeMode.system =>
+      MediaQuery.platformBrightnessOf(context) == Brightness.dark,
+  };
 
   Future<void> setDark(bool dark) async {
     _mode = dark ? ThemeMode.dark : ThemeMode.light;

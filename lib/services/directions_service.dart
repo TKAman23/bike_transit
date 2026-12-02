@@ -33,7 +33,11 @@ class GStep {
 }
 
 class GRoute {
-  GRoute({required this.steps, required this.distanceM, required this.duration});
+  GRoute({
+    required this.steps,
+    required this.distanceM,
+    required this.duration,
+  });
 
   final List<GStep> steps;
   final double distanceM;
@@ -46,7 +50,8 @@ class DirectionsService {
 
   final ApiClient _api;
 
-  static const _fieldMask = 'routes.distanceMeters,routes.duration,'
+  static const _fieldMask =
+      'routes.distanceMeters,routes.duration,'
       'routes.legs.steps.distanceMeters,routes.legs.steps.staticDuration,'
       'routes.legs.steps.polyline.encodedPolyline,'
       'routes.legs.steps.startLocation,routes.legs.steps.endLocation,'
@@ -60,17 +65,17 @@ class DirectionsService {
     bool alternatives = false,
     DateTime? departureTime,
   }) async {
-    if (!AppConfig.hasServicesKey) {
+    if (!AppConfig.hasGoogleApiKey) {
       throw ApiException(
-        'MAPS_API_KEY / MAPS_SERVICES_KEY is not set. Run with --dart-define-from-file=config/keys.json.',
+        'GOOGLE_API_KEY is not set. Run with --dart-define-from-file=config/keys.json.',
         isConfiguration: true,
       );
     }
     Map<String, dynamic> waypoint(LatLng p) => {
-          'location': {
-            'latLng': {'latitude': p.latitude, 'longitude': p.longitude},
-          },
-        };
+      'location': {
+        'latLng': {'latitude': p.latitude, 'longitude': p.longitude},
+      },
+    };
     final json = await _api.postJson(
       Uri.parse(AppConfig.routesBaseUrl),
       {
@@ -87,7 +92,7 @@ class DirectionsService {
           'departureTime': departureTime.toUtc().toIso8601String(),
       },
       headers: {
-        'X-Goog-Api-Key': AppConfig.servicesKey,
+        'X-Goog-Api-Key': AppConfig.googleApiKey,
         'X-Goog-FieldMask': _fieldMask,
       },
     );
@@ -100,7 +105,9 @@ class DirectionsService {
   static Duration _seconds(Object? s) {
     if (s is! String || !s.endsWith('s')) return Duration.zero;
     return Duration(
-        milliseconds: ((double.tryParse(s.substring(0, s.length - 1)) ?? 0) * 1000).round());
+      milliseconds:
+          ((double.tryParse(s.substring(0, s.length - 1)) ?? 0) * 1000).round(),
+    );
   }
 
   static LatLng _latLng(Object? loc) {
@@ -138,7 +145,8 @@ class DirectionsService {
     final nav = s['navigationInstruction'] as Map?;
     return GStep(
       mode: mode,
-      distanceM: (s['distanceMeters'] as num?)?.toDouble() ?? Geo.pathLength(path),
+      distanceM:
+          (s['distanceMeters'] as num?)?.toDouble() ?? Geo.pathLength(path),
       duration: _seconds(s['staticDuration']),
       path: path,
       start: start,
@@ -163,10 +171,10 @@ class DirectionsService {
       );
     }
 
-    final dep = DateTime.tryParse(stops['departureTime'] as String? ?? '') ??
+    final dep =
+        DateTime.tryParse(stops['departureTime'] as String? ?? '') ??
         DateTime.now();
-    final arr =
-        DateTime.tryParse(stops['arrivalTime'] as String? ?? '') ?? dep;
+    final arr = DateTime.tryParse(stops['arrivalTime'] as String? ?? '') ?? dep;
     final depStop = stop('departureStop');
     final arrStop = stop('arrivalStop');
     final shortName = (line['nameShort'] as String?)?.trim();
@@ -178,9 +186,15 @@ class DirectionsService {
       headsign: t['headsign'] as String?,
       vehicleType: (line['vehicle'] as Map?)?['type'] as String?,
       departureStop: TransitStop(
-          name: depStop.name, location: depStop.location, time: dep),
+        name: depStop.name,
+        location: depStop.location,
+        time: dep,
+      ),
       arrivalStop: TransitStop(
-          name: arrStop.name, location: arrStop.location, time: arr),
+        name: arrStop.name,
+        location: arrStop.location,
+        time: arr,
+      ),
       departureTime: dep,
       arrivalTime: arr,
       stopCount: (t['stopCount'] as num?)?.toInt() ?? 1,

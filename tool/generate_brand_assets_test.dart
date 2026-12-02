@@ -7,7 +7,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:bike_transit/constants/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,18 +16,19 @@ const _teal = Color(0xFF168A83); // light theme secondary
 
 Future<void> _loadIconFont() async {
   final root = Platform.environment['FLUTTER_ROOT']!;
-  final bytes = File('$root/bin/cache/artifacts/material_fonts/materialicons-regular.otf')
-      .readAsBytesSync();
-  await (FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(bytes.buffer))))
-      .load();
+  final bytes = File(
+    '$root/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+  ).readAsBytesSync();
+  await (FontLoader(
+    'MaterialIcons',
+  )..addFont(Future.value(ByteData.view(bytes.buffer)))).load();
 }
 
 Shader _gradient(Rect r) => const LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [AppTheme.brandBlue, _teal],
-    ).createShader(r);
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [AppTheme.brandBlue, _teal],
+).createShader(r);
 
 void _drawRider(Canvas canvas, Offset center, double size) {
   final painter = TextPainter(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bike_transit/services/auth_service.dart';
 import 'package:bike_transit/widgets/auth_scaffold.dart';
 
@@ -78,8 +78,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 : 'Enter your email below and you will receive a link to reset your password.',
             key: ValueKey(_statusMessage),
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
         const SizedBox(height: 20),

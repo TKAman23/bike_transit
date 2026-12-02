@@ -21,14 +21,14 @@ class PlacesService {
   }
 
   Map<String, String> _headers(String fieldMask) => {
-        'X-Goog-Api-Key': AppConfig.servicesKey,
-        'X-Goog-FieldMask': fieldMask,
-      };
+    'X-Goog-Api-Key': AppConfig.googleApiKey,
+    'X-Goog-FieldMask': fieldMask,
+  };
 
   void _requireKey() {
-    if (!AppConfig.hasServicesKey) {
+    if (!AppConfig.hasGoogleApiKey) {
       throw ApiException(
-        'MAPS_API_KEY / MAPS_SERVICES_KEY is not set. Run with --dart-define-from-file=config/keys.json.',
+        'GOOGLE_API_KEY is not set. Run with --dart-define-from-file=config/keys.json.',
         isConfiguration: true,
       );
     }
@@ -56,7 +56,7 @@ class PlacesService {
           },
         },
       },
-      headers: {'X-Goog-Api-Key': AppConfig.servicesKey},
+      headers: {'X-Goog-Api-Key': AppConfig.googleApiKey},
     );
     final out = <PlaceSuggestion>[];
     for (final s in (json['suggestions'] as List? ?? const [])) {
@@ -67,11 +67,13 @@ class PlacesService {
       final secondary =
           (structured?['secondaryText'] as Map?)?['text'] as String?;
       final full = (p['text'] as Map?)?['text'] as String?;
-      out.add(PlaceSuggestion(
-        primaryText: main ?? full ?? 'Unknown place',
-        secondaryText: secondary,
-        placeId: p['placeId'] as String?,
-      ));
+      out.add(
+        PlaceSuggestion(
+          primaryText: main ?? full ?? 'Unknown place',
+          secondaryText: secondary,
+          placeId: p['placeId'] as String?,
+        ),
+      );
     }
     return out;
   }
@@ -89,7 +91,8 @@ class PlacesService {
     final loc = json['location'] as Map;
     return Place(
       placeId: json['id'] as String? ?? placeId,
-      name: (json['displayName'] as Map?)?['text'] as String? ??
+      name:
+          (json['displayName'] as Map?)?['text'] as String? ??
           json['formattedAddress'] as String? ??
           'Selected place',
       address: json['formattedAddress'] as String?,
@@ -103,13 +106,15 @@ class PlacesService {
   /// Resolves free text (e.g. a typed address) to a place.
   Future<Place?> geocode(String text) async {
     _requireKey();
-    final json = await _api.getJson(Uri.parse(AppConfig.geocodeUrl).replace(
-      queryParameters: {
-        'address': text,
-        'bounds': '47.3,-122.6|47.9,-122.0',
-        'key': AppConfig.servicesKey,
-      },
-    ));
+    final json = await _api.getJson(
+      Uri.parse(AppConfig.geocodeUrl).replace(
+        queryParameters: {
+          'address': text,
+          'bounds': '47.3,-122.6|47.9,-122.0',
+          'key': AppConfig.googleApiKey,
+        },
+      ),
+    );
     final results = json['results'] as List? ?? const [];
     if (results.isEmpty) return null;
     final r = results.first as Map;
@@ -130,16 +135,21 @@ class PlacesService {
   Future<Place> reverseGeocode(LatLng point) async {
     try {
       _requireKey();
-      final json = await _api.getJson(Uri.parse(AppConfig.geocodeUrl).replace(
-        queryParameters: {
-          'latlng': '${point.latitude},${point.longitude}',
-          'key': AppConfig.servicesKey,
-        },
-      ));
+      final json = await _api.getJson(
+        Uri.parse(AppConfig.geocodeUrl).replace(
+          queryParameters: {
+            'latlng': '${point.latitude},${point.longitude}',
+            'key': AppConfig.googleApiKey,
+          },
+        ),
+      );
       // Skip plus-code-only results (e.g. "JMM8+GC Seattle") for a readable name.
       final results = [
         for (final r in (json['results'] as List? ?? const []))
-          if (!(((r as Map)['types'] as List?) ?? const []).contains('plus_code')) r,
+          if (!(((r as Map)['types'] as List?) ?? const []).contains(
+            'plus_code',
+          ))
+            r,
       ];
       if (results.isNotEmpty) {
         final address = results.first['formatted_address'] as String?;
@@ -182,20 +192,24 @@ class PlacesService {
           },
         },
       },
-      headers: _headers('places.id,places.displayName,places.location,places.types'),
+      headers: _headers(
+        'places.id,places.displayName,places.location,places.types',
+      ),
     );
     final out = <Place>[];
     for (final p in (json['places'] as List? ?? const [])) {
       final m = p as Map;
       final loc = m['location'] as Map;
-      out.add(Place(
-        placeId: m['id'] as String?,
-        name: (m['displayName'] as Map?)?['text'] as String? ?? 'Station',
-        location: LatLng(
-          (loc['latitude'] as num).toDouble(),
-          (loc['longitude'] as num).toDouble(),
+      out.add(
+        Place(
+          placeId: m['id'] as String?,
+          name: (m['displayName'] as Map?)?['text'] as String? ?? 'Station',
+          location: LatLng(
+            (loc['latitude'] as num).toDouble(),
+            (loc['longitude'] as num).toDouble(),
+          ),
         ),
-      ));
+      );
     }
     return out;
   }

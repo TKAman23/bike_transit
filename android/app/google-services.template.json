@@ -28,7 +28,7 @@
       ],
       "api_key": [
         {
-          "current_key": "__MAPS_API_KEY__"
+          "current_key": "__GOOGLE_API_KEY__"
         }
       ],
       "services": {

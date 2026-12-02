@@ -268,44 +268,38 @@ cp config/keys.example.json config/keys.json
 
 ```json
 {
-  "MAPS_API_KEY": "Google key for the Maps SDK and Firebase",
-  "MAPS_SERVICES_KEY": "optional: Google key for Routes, Places (New), Geocoding, Elevation",
+  "GOOGLE_API_KEY": "Google key for Maps, Routes, Places, Geocoding, Elevation, and Firebase",
   "OBA_API_KEY": "TEST"
 }
 ```
 
-**Key restrictions.** The app calls Routes, Places, Geocoding and Elevation
-directly from the phone, and those requests have no web referrer. **A key
-limited to websites (HTTP referrers) is rejected** with "Requests from referer
-<empty> are blocked", and routing and search stop working. Recommended setup:
-
-| Key | Restrict to | Used for |
-|---|---|---|
-| `MAPS_API_KEY` | **Android apps** (package `com.example.bike_transit` + your SHA-1) and/or iOS bundle ID | Maps SDK, Firebase Auth/Firestore |
-| `MAPS_SERVICES_KEY` | **API restrictions only** (Routes API, Places API (New), Geocoding API, Elevation API); no application restriction | Route planning, search, elevation |
-
-Without `MAPS_SERVICES_KEY`, the app uses `MAPS_API_KEY` for everything; that
-works only if that key has no application restriction.
+The single `GOOGLE_API_KEY` is used by every Google integration: Maps SDKs,
+Routes, Places, Geocoding, Elevation, and Firebase. The app makes Google API
+requests directly from the client, including native requests without a web
+referrer. Do not restrict this key to HTTP referrers or to Android/iOS apps;
+those application restrictions will reject some of the app's requests. Apply
+API restrictions and quotas in Google Cloud to cover all Google APIs used by
+the app. Since the key is included in client builds, it is not a server-side
+secret.
 
 `config/keys.json` is git-ignored, and each platform reads it from there:
 
 - **Dart code:** `--dart-define-from-file=config/keys.json`. VS Code does this
   automatically through `.vscode/launch.json`.
 - **Android:** `android/app/build.gradle.kts` puts the key into the manifest
-  placeholder `${MAPS_API_KEY}`. It also generates the git-ignored
+  placeholder `${GOOGLE_API_KEY}`. It also generates the git-ignored
   `android/app/google-services.json` from `google-services.template.json`.
 - **iOS:** create `ios/Flutter/Secrets.xcconfig` containing
-  `MAPS_API_KEY=your-key` (git-ignored). `Info.plist` → `AppDelegate.swift`
+  `GOOGLE_API_KEY=your-key` (git-ignored). `Info.plist` → `AppDelegate.swift`
   reads it.
 - **Web:** the Maps JS script is added at startup from the build-time key.
 
-Why the Firebase key is also replaced: the API keys in the generated Firebase
-config (`firebase_options.dart` and the original `google-services.json`) have
-**expired**. The app uses `MAPS_API_KEY` for Firebase instead. If you later run
-`flutterfire configure` and get fresh keys, this override is harmless.
+For live OneBusAway data, email `oba_api_key@soundtransit.org` and replace
+`TEST` with your personal `OBA_API_KEY`. OBA is the only service that does not
+use `GOOGLE_API_KEY`.
 
-For a personal OBA key, email `oba_api_key@soundtransit.org` and replace
-`TEST` with it.
+The GitHub Pages workflow reads `GOOGLE_API_KEY` and `OBA_API_KEY` from
+repository Actions secrets.
 
 ### 2. Firebase / Firestore
 

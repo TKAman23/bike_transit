@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:bike_transit/state/map_screen_controller.dart';
 
@@ -54,7 +54,10 @@ class ControlRow extends StatelessWidget {
               ),
               segments: const [
                 ButtonSegment(value: SheetSegment.route, label: Text('Route')),
-                ButtonSegment(value: SheetSegment.options, label: Text('Options')),
+                ButtonSegment(
+                  value: SheetSegment.options,
+                  label: Text('Options'),
+                ),
               ],
               selected: {segment},
               onSelectionChanged: (s) => onSegment(s.first),
@@ -123,7 +126,11 @@ class CompassNeedle extends StatelessWidget {
 }
 
 class _NeedlePainter extends CustomPainter {
-  _NeedlePainter({required this.north, required this.south, required this.label});
+  _NeedlePainter({
+    required this.north,
+    required this.south,
+    required this.label,
+  });
 
   final Color north;
   final Color south;

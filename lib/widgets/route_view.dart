@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:bike_transit/models/place.dart';
@@ -57,12 +57,19 @@ class RouteView extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, size: 16, color: theme.colorScheme.onSurfaceVariant),
+                  Icon(
+                    Icons.info_outline,
+                    size: 16,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text(n,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                    child: Text(
+                      n,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -91,11 +98,13 @@ class RouteView extends StatelessWidget {
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 250),
           child: KeyedSubtree(
-            key: ValueKey(c.destination == null
-                ? 'empty'
-                : c.loading
-                    ? 'loading'
-                    : c.routeError ?? 'list'),
+            key: ValueKey(
+              c.destination == null
+                  ? 'empty'
+                  : c.loading
+                  ? 'loading'
+                  : c.routeError ?? 'list',
+            ),
             child: body,
           ),
         ),
@@ -139,7 +148,8 @@ class EndpointRow extends StatelessWidget {
               label: 'To',
               place: c.destination,
               placeholder: 'Choose destination',
-              active: c.activeField == EndpointField.destination &&
+              active:
+                  c.activeField == EndpointField.destination &&
                   c.destination == null,
               onPressed: () => c.focusEndpoint(EndpointField.destination),
             ),
@@ -196,9 +206,12 @@ class _EndpointButton extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(label,
-                          style: text.labelSmall
-                              ?.copyWith(color: colors.onSurfaceVariant)),
+                      Text(
+                        label,
+                        style: text.labelSmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
                       // Long names fade out instead of wrapping (ENDPT-2).
                       Text(
                         place?.name ?? placeholder,
@@ -244,13 +257,18 @@ class _EmptyState extends StatelessWidget {
         children: [
           Icon(icon, size: 36, color: theme.colorScheme.onSurfaceVariant),
           const SizedBox(height: 10),
-          Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+          Text(
+            title,
+            style: theme.textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 4),
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
           if (action != null) ...[const SizedBox(height: 8), action!],
         ],

@@ -1,5 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:bike_transit/models/route_option.dart';
 import 'package:bike_transit/models/user_preferences.dart';
@@ -15,11 +15,14 @@ class TransitBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = section.transit!;
-    final onColor =
-        section.color.computeLuminance() > 0.5 ? Colors.black87 : Colors.white;
+    final onColor = section.color.computeLuminance() > 0.5
+        ? Colors.black87
+        : Colors.white;
     return Container(
       padding: EdgeInsets.symmetric(
-          horizontal: large ? 10 : 7, vertical: large ? 6 : 3),
+        horizontal: large ? 10 : 7,
+        vertical: large ? 6 : 3,
+      ),
       decoration: BoxDecoration(
         color: section.color,
         borderRadius: BorderRadius.circular(large ? 10 : 7),
@@ -27,8 +30,11 @@ class TransitBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(t.isRail ? Icons.tram : Icons.directions_bus,
-              size: large ? 16 : 13, color: onColor),
+          Icon(
+            t.isRail ? Icons.tram : Icons.directions_bus,
+            size: large ? 16 : 13,
+            color: onColor,
+          ),
           const SizedBox(width: 3),
           Text(
             t.routeShortName,
@@ -54,28 +60,34 @@ class SectionStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final distanceStyle = Theme.of(context)
-        .textTheme
-        .bodySmall
+    final distanceStyle = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: muted, fontWeight: FontWeight.w500);
     final children = <Widget>[];
     for (var i = 0; i < route.sections.length; i++) {
       final s = route.sections[i];
       if (i > 0) children.add(_Connector(color: s.color));
-      children.add(Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          switch (s.type) {
-            SectionType.bike =>
-              Icon(Icons.directions_bike, size: 18, color: s.color),
-            SectionType.walk =>
-              Icon(Icons.directions_walk, size: 18, color: s.color),
-            SectionType.transit => TransitBadge(section: s),
-          },
-          const SizedBox(width: 4),
-          Text(Fmt.distance(s.distanceM, units), style: distanceStyle),
-        ],
-      ));
+      children.add(
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            switch (s.type) {
+              SectionType.bike => Icon(
+                Icons.directions_bike,
+                size: 18,
+                color: s.color,
+              ),
+              SectionType.walk => Icon(
+                Icons.directions_walk,
+                size: 18,
+                color: s.color,
+              ),
+              SectionType.transit => TransitBadge(section: s),
+            },
+            const SizedBox(width: 4),
+            Text(Fmt.distance(s.distanceM, units), style: distanceStyle),
+          ],
+        ),
+      );
     }
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -173,7 +185,8 @@ class MountainOutlineIcon extends StatelessWidget {
     return CustomPaint(
       size: Size(size, size * 0.8),
       painter: _MountainPainter(
-          color ?? Theme.of(context).colorScheme.onSurfaceVariant),
+        color ?? Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:bike_transit/models/route_option.dart';
 import 'package:bike_transit/models/user_preferences.dart';
@@ -30,7 +30,9 @@ class RouteCard extends StatelessWidget {
     final colors = theme.colorScheme;
     final minutes = route.duration;
     final timeStyle = theme.textTheme.titleLarge?.copyWith(height: 1.1);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: colors.onSurfaceVariant,
+    );
 
     final summary = <String>[
       if (route.climbM > 1) '+${Fmt.elevation(route.climbM, units)} climb',
@@ -58,7 +60,8 @@ class RouteCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: route.accentColor,
                       borderRadius: const BorderRadius.horizontal(
-                          right: Radius.circular(4)),
+                        right: Radius.circular(4),
+                      ),
                     ),
                   ),
                   SizedBox(
@@ -72,14 +75,20 @@ class RouteCard extends StatelessWidget {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text(Fmt.duration(minutes), style: timeStyle),
+                            child: Text(
+                              Fmt.duration(minutes),
+                              style: timeStyle,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text('arr ${Fmt.clock(context, route.arriveAt)}',
-                                maxLines: 1, style: muted),
+                            child: Text(
+                              'arr ${Fmt.clock(context, route.arriveAt)}',
+                              maxLines: 1,
+                              style: muted,
+                            ),
                           ),
                         ],
                       ),
@@ -95,10 +104,12 @@ class RouteCard extends StatelessWidget {
                           SectionStrip(route: route, units: units),
                           if (summary.isNotEmpty) ...[
                             const SizedBox(height: 4),
-                            Text(summary,
-                                style: muted,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis),
+                            Text(
+                              summary,
+                              style: muted,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ],
                           const SizedBox(height: 6),
                           Row(
@@ -106,13 +117,19 @@ class RouteCard extends StatelessWidget {
                               AnimatedRotation(
                                 turns: expanded ? 0.5 : 0,
                                 duration: const Duration(milliseconds: 250),
-                                child: Icon(Icons.keyboard_arrow_up,
-                                    size: 20, color: colors.primary),
+                                child: Icon(
+                                  Icons.keyboard_arrow_up,
+                                  size: 20,
+                                  color: colors.primary,
+                                ),
                               ),
                               const SizedBox(width: 2),
-                              Text('Details',
-                                  style: theme.textTheme.labelLarge
-                                      ?.copyWith(color: colors.primary)),
+                              Text(
+                                'Details',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: colors.primary,
+                                ),
+                              ),
                             ],
                           ),
                         ],
@@ -180,8 +197,9 @@ class RouteDetails extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 'Times personalized from your recorded rides.',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
         ],
@@ -199,8 +217,9 @@ class _RideDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted =
-        theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final e = section.elevation;
     final verb = section.type == SectionType.bike ? 'Bike' : 'Walk';
     return Row(
@@ -216,7 +235,9 @@ class _RideDetail extends StatelessWidget {
             children: [
               Text(
                 '$verb · ${Fmt.distance(section.distanceM, units)} · ${Fmt.duration(section.duration)}',
-                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 6),
               if (e != null && e.elevationsM.length > 1) ...[
@@ -253,8 +274,9 @@ class _TransitDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final t = section.transit!;
-    final muted =
-        theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final stops = t.stops;
 
     // Rows: stop, or null for the vertical ellipsis.
@@ -262,7 +284,10 @@ class _TransitDetail extends StatelessWidget {
     if (stops.length > _maxStopsShown) {
       rows.addAll([(stops[0], 0), (stops[1], 1)]);
       rows.add((null, stops.length - 4));
-      rows.addAll([(stops[stops.length - 2], stops.length - 2), (stops.last, stops.length - 1)]);
+      rows.addAll([
+        (stops[stops.length - 2], stops.length - 2),
+        (stops.last, stops.length - 1),
+      ]);
     } else {
       for (var i = 0; i < stops.length; i++) {
         rows.add((stops[i], i));
@@ -307,7 +332,11 @@ class _TransitDetail extends StatelessWidget {
                       children: [
                         SizedBox(
                           width: 14,
-                          child: Icon(Icons.more_vert, size: 16, color: section.color),
+                          child: Icon(
+                            Icons.more_vert,
+                            size: 16,
+                            color: section.color,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Text('$i ${i == 1 ? 'stop' : 'stops'}', style: muted),

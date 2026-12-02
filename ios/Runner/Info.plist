@@ -66,8 +66,8 @@
 			<string>UIInterfaceOrientationLandscapeLeft</string>
 			<string>UIInterfaceOrientationLandscapeRight</string>
 		</array>
-		<key>MapsApiKey</key>
-		<string>$(MAPS_API_KEY)</string>
+		<key>GoogleApiKey</key>
+		<string>$(GOOGLE_API_KEY)</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Bike Transit uses your location to plan routes from where you are and to guide you while riding.</string>
 		<key>UIStatusBarHidden</key>
