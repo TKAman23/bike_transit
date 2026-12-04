@@ -10,6 +10,8 @@ are tested; iOS configuration is present but untested.
 Built with Flutter, Google Maps Platform, OneBusAway (Puget Sound), Firebase
 Authentication, and Cloud Firestore.
 
+<img width="202" height="451" alt="image" src="https://github.com/user-attachments/assets/3d368738-89b6-48ec-b515-652897c1dad3" />
+
 ---
 
 ## Contents
