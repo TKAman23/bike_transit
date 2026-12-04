@@ -1,209 +1,71 @@
 # Bike Transit
 
-A Google Maps–style biking app for the Seattle area. It suggests mixed
-bike + bus/light-rail routes ranked by a **speed-vs-strain** tradeoff you
-control, estimates time from your own riding ability (and learns from your
-rides), guides you live while en route, and tracks your stats.
+A Seattle-area bike + transit route planner. Compare biking, bus, and light-rail
+options by the tradeoff between **speed and strain**, customize estimates to
+your riding ability, and follow a selected route with live GPS navigation.
 
-Web accessible [here](https://tkaman23.github.io/bike_transit/).
-To run on Android or on an emulator (better visuals), follow the instructions in [Running](#running) and ensure the Android device/emulator is connected to the IDE being used.
+**Try the [web app](https://tkaman23.github.io/bike_transit/).** Android and web
+are tested; iOS configuration is present but untested.
 
-Built with Flutter · Google Maps Platform · One Bus Away (Puget Sound) ·
-Firebase Auth + Cloud Firestore.
+Built with Flutter, Google Maps Platform, OneBusAway (Puget Sound), Firebase
+Authentication, and Cloud Firestore.
 
 ---
 
 ## Contents
 
 1. [Features](#features)
-2. [Route generation (how routes are built and ranked)](#route-generation)
+2. [Route generation](#route-generation)
 3. [Setup](#setup)
 4. [Running](#running)
 5. [Project structure](#project-structure)
-6. [Cloud data (Firestore schema)](#cloud-data-firestore-schema)
-7. [Known limitations](#known-limitations)
+6. [Cloud data and privacy](#cloud-data-and-privacy)
+7. [Platform notes and limitations](#platform-notes-and-limitations)
+8. [License](#license)
 
 ---
 
 ## Features
 
-### Sign-in
-- Email/password sign-in and registration, plus Google sign-in (Firebase Auth).
-- "Forgot password" page that sends a Firebase reset email.
-- Signed-in riders open straight onto the map on the next launch.
+### Plan and compare
+- Search for places, use a map pin, or start from your current location.
+- Compare bike-only, bike + transit, and saved-bike-parking options.
+- Tune speed, endurance, hill tolerance, transit use, units, and the
+  speed-versus-strain ranking. Changes can be saved as defaults to your account.
 
-### Map screen
-- Full-screen map centered on Seattle, with Google's default buttons (zoom,
-  compass, my-location, toolbar) turned off so the map stays bare. Business
-  points of interest are hidden, and there's a matching dark map style.
-- **Search bar** at the top: a bicycle icon on the left and a hamburger menu on
-  the right.
-  - While you type, a dropdown shows:
-    - what you typed (resolved as an address),
-    - your **recent places** (synced to the cloud),
-    - Google Places suggestions near Seattle.
-  - When you're editing the departure, **Your location** is also offered.
-  - The **hamburger menu** opens your **Profile** and has a working
-    **Dark mode** switch.
-- **Tap the map** to drop a destination pin; the app names it by reverse
-  geocoding.
-- **Long-press the map** to save a bike-parking spot.
+### Navigate and personalize
+- Follow route progress and turn/stop instructions with live GPS tracking.
+- See transit stops and live OneBusAway predictions when available.
+- Review trip history and riding statistics. During bike sections, the app
+  records aggregate speed, moving time, and incline buckets to personalize
+  future estimates.
 
-### Bottom sheet
-A draggable sheet with rounded corners. It never closes: its smallest size
-always shows the control row and the divider. At full size it stops just below
-the search bar.
+### Account and presentation
+- Email/password and Google sign-in, password reset, profile, and sign-out.
+- Light/dark themes, saved bike-parking spots, and recent-place suggestions.
+- Branded app icon and splash assets for Android, iOS, and web.
 
-- **Control row:**
-  - A **Route / Options** switch fills the left half of the screen.
-  - The right half holds two equal buttons:
-    - **Location button**, which cycles: center on you → heading-up (map rotates
-      with the device compass) → back to north-up, centered.
-    - **Compass**, whose needle shows the current map rotation; tap it to face
-      north.
-- A thin divider sits below the row. Route and Options **slide** between each
-  other.
-- **Opening size:** new riders get Options at full height. Returning riders
-  start at 40% height on Route.
-- **Size changes automatically:** the sheet grows when you pick a place,
-  shrinks to its minimum during navigation, and comes back afterwards.
-
-### Route view
-- **From / To** buttons show the current endpoints. Long names fade out instead
-  of breaking the layout. Tapping one focuses the search bar, and your next pick
-  goes into that field. A swap button reverses the trip.
-- With no destination, a clear **"No destination selected"** message appears.
-- Choosing a destination sets the departure to your current location (unless
-  you chose a different start), switches to Route, grows the sheet, and plans
-  routes.
-- **Route cards**, best match first:
-  - a thin colored accent on the left, the same color as that route's line on
-    the map;
-  - the estimated time and arrival time;
-  - every section in order: 🚲 + distance for bike sections, the **real route
-    number** (e.g. `49`, `1 Line`) in its color + distance for transit, joined
-    by dots and short colored lines;
-  - a summary line (climb, parking note, "Best match");
-  - an **up-chevron with "Details"**;
-  - a **right-chevron button that starts navigation**.
-- **Tap a card** to expand it. The chevron turns down and a slightly darker
-  detail area opens beneath it:
-  - **Bike sections:** a mountain-outline icon, a terrain-outline elevation
-    graph, and the lowest and highest elevation plus total climb.
-  - **Transit sections:** the route number in a rounded colored box, plus the
-    **stops with ride times between them**. Long stop lists keep the first and
-    last stops and replace the middle with a **⋮ N stops** marker. Each section
-    is labeled *live* (One Bus Away prediction) or *scheduled*.
-  - Only one card is expanded at a time.
-  - On the map, the expanded route draws bike sections in **light blue** and
-    gives each bus or rail route its own color; all other routes turn gray.
-
-### Live navigation
-- **Starting a route:**
-  - The sheet content **slides** over to the instructions and the sheet drops
-    to its minimum size.
-  - The search bar **fades out and hides**.
-  - The map tilts and follows you.
-- **Collapsed control row:** a **recenter** button on the far left, then
-  **time remaining**, the **time until the next section**, and the **next
-  step**.
-- **Instruction list:**
-  - A **back-arrow button** at the top left feeds a continuous **spine** down
-    the side.
-  - Each bike or transit section branches off the spine, and its steps hang off
-    a **thinner line** beneath it.
-  - Transit sections show the **actual route number**.
-  - Bike steps are turns; transit steps are stops. The first and last steps of
-    each section are slightly larger.
-  - Long sections collapse their middle steps behind **⋮ N more** (tap it to
-    expand).
-  - Only the current step is enlarged and highlighted; the other steps fade
-    back.
-  - Finished sections collapse, so the current section stays at the top.
-- **Live tracking:** GPS fixes are snapped to the route, the step advances
-  automatically, the part you've already covered fades on the map, and your
-  location dot moves in real time.
-- **Ride recording:** while biking, the app records your speed, the road's
-  incline (from the route's elevation profile) and moving time, grouped by
-  incline. The ride is saved to the cloud when the trip ends. Future time
-  estimates blend these recorded speeds into the model ("Times personalized from
-  your recorded rides").
-- **Ending a trip:** arriving saves the trip and returns to the home map. Going
-  back early saves the partial ride (if longer than 100 m) and returns to the
-  route list.
-
-### Options view
-- **Settings:**
-  - biking speed
-  - endurance (how far you ride comfortably)
-  - elevation gain (avoid hills ↔ don't mind)
-  - speed vs. strain (least effort ↔ fastest)
-  - public transit on/off
-  - units (mi/km)
-  - saved bike-parking spots (add from search or by long-pressing the map,
-    remove from the list)
-- **New riders** start from sensible defaults: 18 km/h, 10 km endurance,
-  balanced weighting, transit on, miles. **Returning riders** load their cloud
-  values.
-- **Changes apply immediately to the current session** and re-rank the
-  suggestions. A banner says they're session-only and offers **Reset** or
-  **Save as default**. Nothing is written to the cloud unless you choose save,
-  and each new session starts from your saved values.
-
-### Profile
-- Name or email and member-since date.
-- **Statistics:**
-  - distance biked
-  - **estimated CO₂ saved** (the assumption is shown)
-  - number of trips
-  - moving time
-  - average speed
-  - total climb
-  - distance by transit
-- A **bar chart of the last 7 days**, and **recent trips**.
-- **Reset password**, which sends an email to email/password accounts; Google
-  accounts are told their password is managed by Google.
-- Dark-mode switch and sign out.
-
-### App icon & splash
-- The app icon and the startup splash screen use the app's logo: a white rider
-  on a bike over the brand blue-to-teal gradient, the same design as the
-  in-app logo on the sign-in pages.
-- The splash background matches the app theme: light `#F4F7FB` or dark
-  `#0F161D`. Android 12+ uses the system splash API with the same logo.
-- To regenerate after changing the design:
-
-  ```bash
-  flutter test tool/generate_brand_assets_test.dart   # renders assets/branding/*.png
-  dart run flutter_launcher_icons                      # Android / iOS / web icons
-  dart run flutter_native_splash:create                # native splash screens
-  ```
-
-### Themes & motion
-- Light and dark themes come from one recipe, so the map, sheet, sign-in pages
-  and profile all match. The map's own style switches with the theme.
-- Animated theme changes, fade-forward page transitions, staggered entrance
-  animations on the profile and sign-in pages, and animated cards, chevrons,
-  sheet sizes and segment changes.
+For the detailed routing, timing, and ranking model, see
+[Route generation](#route-generation). To regenerate the brand assets, see
+`tool/generate_brand_assets_test.dart` and the icon/splash commands in
+`pubspec.yaml`.
 
 ---
 
 ## Route generation
 
-The spec called for routes built from **Google Maps + One Bus Away (OBA)**.
-There is no personal OBA key yet, so the app is designed so **Google provides
-all the routing** and OBA only adds real-time information on top:
+Routes use **Google Maps Platform** for planning and optionally use **One
+BusAway (OBA)** to enrich transit details:
 
 1. **Google Routes API**, on its own, can already plan transit itineraries with
    real route numbers, boarding and alighting stops, departure times and stop
    counts. Every route works without OBA.
-2. **One Bus Away** (Puget Sound) adds **live departure predictions** and the
-   **full list of intermediate stops with times**. The app uses OBA's public
-   development key `TEST`, which works but is rate-limited. Calls are made
-   one at a time, retried once, and are optional: if OBA is unavailable or
-   can't match a trip, the route keeps Google's schedule and the route list
-   says so. A personal OBA key goes into `config/keys.json` with no code
-   changes.
+2. **OneBusAway** (Puget Sound) can add **live departure predictions** and the
+   **full list of intermediate stops with times**. Set `OBA_API_KEY` in
+   `config/keys.json`; the example uses the shared development key `TEST`, which
+   may be rate-limited. Calls are rate-limited, retried once, and optional: if
+   OBA is unavailable or can't match a trip, the route keeps Google's schedule
+   and the route list says so.
 
 Google can't return a single bike-plus-transit route, so the app stitches
 candidates together:
@@ -261,6 +123,16 @@ Each bike section is cut into pieces of about 100 m.
 
 ## Setup
 
+### Prerequisites
+
+- Flutter with Dart **3.13.7 or newer** (`pubspec.yaml` sets the Dart SDK
+  constraint). The GitHub Pages build currently uses Flutter 3.47.8.
+- A Google Cloud project with the Maps, Places, Routes, Geocoding, and
+  Elevation APIs enabled and billing configured.
+- A Firebase project with Authentication and Cloud Firestore enabled.
+- For Android, Android Studio or another Flutter-capable IDE and a connected
+  device/emulator. For iOS development, a Mac with Xcode is required.
+
 ### 1. API keys
 
 Keys never go in tracked files. Copy the example file and fill it in:
@@ -276,14 +148,15 @@ cp config/keys.example.json config/keys.json
 }
 ```
 
-The single `GOOGLE_API_KEY` is used by every Google integration: Maps SDKs,
-Routes, Places, Geocoding, Elevation, and Firebase. The app makes Google API
-requests directly from the client, including native requests without a web
-referrer. Do not restrict this key to HTTP referrers or to Android/iOS apps;
-those application restrictions will reject some of the app's requests. Apply
-API restrictions and quotas in Google Cloud to cover all Google APIs used by
-the app. Since the key is included in client builds, it is not a server-side
-secret.
+The current app expects one `GOOGLE_API_KEY` for Google Maps SDKs, Routes,
+Places, Geocoding, Elevation, and Firebase. Google API requests are made from
+the client, so the key is included in web and native builds and must not be
+treated as a secret. Restrict it in Google Cloud to only the APIs this app uses,
+set quotas and billing alerts, and monitor usage. A single key is shared across
+web, native, and REST requests, so a single application restriction may block
+some legitimate requests. If you need stronger platform-level restrictions,
+split keys by platform/use and update the app configuration before applying
+them; do not put privileged server credentials in a client build.
 
 `config/keys.json` is git-ignored, and each platform reads it from there:
 
@@ -331,14 +204,28 @@ adb emu geo fix -122.3331 47.6097
 
 ## Running
 
+From the repository root, install packages and run the checks:
+
 ```bash
 flutter pub get
 flutter analyze
 flutter test
+```
+
+Run on a connected Android device/emulator:
+
+```bash
 flutter run --dart-define-from-file=config/keys.json
 ```
 
-In VS Code, just press **F5** (the "Bike Transit" launch config passes the keys).
+Run the web app locally:
+
+```bash
+flutter run -d chrome --dart-define-from-file=config/keys.json
+```
+
+In VS Code, press **F5** with the **Bike Transit** launch configuration; it
+passes the keys file automatically.
 
 ---
 
@@ -346,38 +233,27 @@ In VS Code, just press **F5** (the "Bike Transit" launch config passes the keys)
 
 ```
 lib/
-  main.dart                     Firebase init, providers, routes
-  constants/                    app_config (key names, base URLs), route_constants
-                                (model numbers, colors, CO₂ factor), theme, map_styles
-  models/                       Place, UserPreferences, RouteOption/RouteSection/
-                                TransitInfo/NavStep/ElevationProfile, TripRecord/
-                                RideTelemetry/GradeBucket, BikeParkingSpot, UserStats
-  services/                     API + cloud code (never in widgets)
-    directions_service.dart     Google Routes API
-    places_service.dart         Places (New) + Geocoding
-    elevation_service.dart      Elevation API
-    one_bus_away_service.dart   OBA enrichment
-    route_planner.dart          builds route candidates
-    route_ranker.dart           time/strain model + ranking
-    location_service.dart       GPS + compass
-    user_repository.dart        Firestore access
-    ride_telemetry_service.dart, stats_service.dart, theme_service.dart, auth_service.dart
-  state/                        ChangeNotifier view models (provider)
-    user_data_controller.dart   cloud prefs + session prefs, parking, places, trips
-    map_screen_controller.dart  endpoints, active field, routes, selection, sheet targets
-    navigation_controller.dart  live progress, steps, telemetry, trip record
-  views/                        login, forgot_password, maps, bottom_view, profile
-  widgets/                      search bar, control row, route view/card/parts,
-                                options view, nav view, auth scaffold
-test/                           geo, ranking/telemetry, navigation, widget tests
-assets/branding/                logo PNGs for the launcher icon and splash
-tool/                           generate_brand_assets_test.dart (renders the logo PNGs)
-firestore.rules                 per-user security rules
+  main.dart                     Bootstrap, Firebase, providers, routes
+  firebase_options.dart         Firebase platform options
+  constants/                    API config, route constants, themes, map styles
+  models/                       Places, preferences, routes, trips, statistics
+  services/                     Google/OBA APIs, routing, auth, cloud, location
+    api_client.dart             Shared HTTP client
+    web_*                       Web-only Maps/elevation loaders and adapters
+  state/                        ChangeNotifier controllers
+  utils/                        Geographic and display-format helpers
+  views/                        Login, map, bottom sheet, profile
+  widgets/                      Search, route cards, options, navigation, auth
+test/                           Unit and widget tests
+assets/branding/                Source images for app icon and splash screens
+tool/                           Brand-asset generation test
+android/                        Android app and Google services template
+ios/                            iOS app configuration
+web/                            Web entry point, manifest, and icons
+firestore.rules                 Per-user Firestore security rules
 ```
 
----
-
-## Cloud data (Firestore schema)
+## Cloud data and privacy
 
 | Path | Fields |
 |---|---|
@@ -390,9 +266,20 @@ A rider with no `users/{uid}` document is treated as a **new user**. Statistics
 are calculated from `trips` rather than stored, and the dark-mode choice is
 saved on the device only.
 
----
+The app requests location access to plan from the rider's current position and
+to provide live navigation. Search, geocoding, routing, elevation, and transit
+requests send the relevant place/route data to Google Maps Platform and, when
+configured, OneBusAway. For signed-in users, Firestore stores preferences,
+saved parking, recent places, trip endpoints and summaries, and aggregate
+ride telemetry. Live GPS fixes are used for navigation; trip records store
+summary data rather than a continuous GPS breadcrumb trail. Firestore rules
+limit access to each signed-in user's own data.
 
-## Platform notes
+The app currently has no in-app account or cloud-data deletion flow. Before
+public distribution, provide a privacy policy and a way for riders to request
+account and data deletion.
+
+## Platform notes and limitations
 
 - **Android** and **web** are tested; iOS configuration exists but is untested.
 - **Web specifics:**
@@ -408,12 +295,16 @@ saved on the device only.
 
 - **Getting back on track:** if you leave the route, navigation keeps snapping
   you to the nearest point of the planned route; it doesn't re-plan.
-- **OBA rate limits:** the shared `TEST` key may be throttled. When that
-  happens, routes fall back to Google's schedule times and the route list says
-  so.
+- **OBA rate limits:** when the shared `TEST` key is used, it may be throttled.
+  Routes then fall back to Google's schedule times and the route list says so.
 - **Heading-up mode** needs a compass sensor. Emulators usually don't have one,
   and the app tells you so.
 - **iOS** setup (the `Secrets.xcconfig` key path) is in place but untested,
   because development happens on Windows.
 - **Google sign-in on web** is configured (client ID in `web/index.html`) but
   was not exercised end to end, because the popup needs a person to complete it.
+
+## License
+
+No `LICENSE` file is currently included. If you intend to allow reuse or
+contributions under an open-source license, choose and add a license file.

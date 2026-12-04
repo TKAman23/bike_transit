@@ -468,8 +468,9 @@ class _BranchPainter extends CustomPainter {
       Offset(_branchX, isLast ? mid : size.height),
       p,
     );
-    if (tick)
+    if (tick) {
       canvas.drawLine(Offset(_branchX, mid), Offset(size.width, mid), p);
+    }
   }
 
   @override
